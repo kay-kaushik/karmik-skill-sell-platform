@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ *
+ * Karmik AI — design tokens
+ * Dark editorial-tech. Ink background, warm paper foreground,
+ * electric-violet accent used sparingly as light, not as a wash.
+ * ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #07070b;
+  --color-ink-2: #0c0c13;
+  --color-surface: #101019;
+  --color-surface-2: #15151f;
+  --color-line: #21212e;
+  --color-line-bright: #2e2e40;
+
+  --color-paper: #f4f1ea;
+  --color-paper-dim: #b6b3ad;
+  --color-paper-faint: #76747f;
+
+  --color-violet: #8b6dff;
+  --color-violet-bright: #a78bff;
+  --color-violet-deep: #5b3df0;
+  --color-iris: #6d8bff;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-violet) 40%, transparent);
+    color: #fff;
+  }
+
+  /* Fine grain overlay across the whole page */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Atmosphere
+ * ------------------------------------------------------------------ */
+.aurora {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 120vh;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(40% 50% at 18% 12%, color-mix(in oklab, var(--color-violet-deep) 55%, transparent), transparent 70%),
+    radial-gradient(38% 44% at 82% 8%, color-mix(in oklab, var(--color-iris) 42%, transparent), transparent 70%),
+    radial-gradient(50% 50% at 55% 0%, color-mix(in oklab, var(--color-violet) 30%, transparent), transparent 72%);
+  filter: blur(40px) saturate(120%);
+  opacity: 0.7;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-3%, 2%, 0) scale(1.08); }
+}
+
+/* Hairline grid texture */
+.grid-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-line) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-line) 60%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 30%, transparent 80%);
+}
+
+/* ------------------------------------------------------------------ *
+ * Entrance animation — single orchestrated page-load reveal
+ * ------------------------------------------------------------------ */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.rise {
+  opacity: 0;
+  animation: rise 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; opacity: 1; }
+  .aurora { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* Card sheen on hover */
+.card-glow {
+  position: relative;
+  isolation: isolate;
+}
+.card-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, color-mix(in oklab, var(--color-violet-bright) 60%, transparent), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 1;
+}
+.card-glow:hover::after {
+  opacity: 1;
+}
